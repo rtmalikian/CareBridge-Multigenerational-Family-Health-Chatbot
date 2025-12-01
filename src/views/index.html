@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareBridge - Multigenerational Family Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav id="navbar" class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>CareBridge</span>
+                </div>
+                <div class="nav-menu" id="nav-menu">
+                    <a href="#dashboard" class="nav-link active" data-view="dashboard">Dashboard</a>
+                    <a href="#health" class="nav-link" data-view="health">Health Records</a>
+                    <a href="#family" class="nav-link" data-view="family">Family</a>
+                    <a href="#recommendations" class="nav-link" data-view="recommendations">Recommendations</a>
+                    <a href="#profile" class="nav-link" data-view="profile">Profile</a>
+                </div>
+                <div class="nav-user">
+                    <span id="user-greeting">Hello, <span id="user-name">User</span></span>
+                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <div class="dashboard-container">
+                    <div class="welcome-section">
+                        <h1>Welcome to CareBridge</h1>
+                        <p>Your culturally-sensitive family health platform</p>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user-injured"></i> My Health Status</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="health-status-summary">
+                                    <p>Loading health status...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-users"></i> Family Health</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="family-health-summary">
+                                    <p>Loading family health...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-calendar-check"></i> Appointments</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="appointments-summary">
+                                    <p>Loading appointments...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="recommendations-summary">
+                                    <p>Loading recommendations...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Health Records View -->
+            <section id="health-view" class="view">
+                <div class="view-container">
+                    <h2>Health Records</h2>
+                    <div class="health-controls">
+                        <button id="add-record-btn" class="btn btn-primary">Add Health Record</button>
+                        <select id="record-type-filter">
+                            <option value="">All Types</option>
+                            <option value="pregnancy">Pregnancy</option>
+                            <option value="chronic_condition">Chronic Condition</option>
+                            <option value="preventive_care">Preventive Care</option>
+                        </select>
+                    </div>
+                    <div id="health-records-list">
+                        <p>Loading health records...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Family View -->
+            <section id="family-view" class="view">
+                <div class="view-container">
+                    <h2>Family</h2>
+                    <div class="family-controls">
+                        <button id="add-family-member-btn" class="btn btn-primary">Add Family Member</button>
+                    </div>
+                    <div id="family-members-list">
+                        <p>Loading family members...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recommendations View -->
+            <section id="recommendations-view" class="view">
+                <div class="view-container">
+                    <h2>Health Recommendations</h2>
+                    <div class="recommendations-controls">
+                        <select id="recommendation-type-filter">
+                            <option value="">All Types</option>
+                            <option value="nutrition">Nutrition</option>
+                            <option value="lifestyle">Lifestyle</option>
+                            <option value="mental_health">Mental Health</option>
+                        </select>
+                        <select id="priority-filter">
+                            <option value="">All Priorities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div id="recommendations-list">
+                        <p>Loading recommendations...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="profile-view" class="view">
+                <div class="view-container">
+                    <h2>Profile Settings</h2>
+                    <div class="profile-content">
+                        <div id="profile-form">
+                            <h3>Personal Information</h3>
+                            <form id="user-profile-form">
+                                <div class="form-group">
+                                    <label for="profile-name">Name</label>
+                                    <input type="text" id="profile-name" name="name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-age">Age</label>
+                                    <input type="number" id="profile-age" name="age" min="0" max="120">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-cultural">Cultural Background</label>
+                                    <select id="profile-cultural" name="cultural_background">
+                                        <option value="South Asian">South Asian</option>
+                                        <option value="Middle Eastern">Middle Eastern</option>
+                                        <option value="Sub-Saharan African">Sub-Saharan African</option>
+                                        <option value="Hispanic/Latino">Hispanic/Latino</option>
+                                        <option value="East Asian">East Asian</option>
+                                        <option value="Southeast Asian">Southeast Asian</option>
+                                        <option value="European">European</option>
+                                        <option value="North American">North American</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-language">Preferred Language</label>
+                                    <select id="profile-language" name="language_preference">
+                                        <option value="en">English</option>
+                                        <option value="ur">Urdu</option>
+                                        <option value="hi">Hindi</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="sw">Swahili</option>
+                                        <option value="fr">French</option>
+                                        <option value="bn">Bengali</option>
+                                        <option value="pa">Punjabi</option>
+                                        <option value="tr">Turkish</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Update Profile</button>
+                            </form>
+                        </div>
+                        
+                        <div id="privacy-settings">
+                            <h3>Privacy Settings</h3>
+                            <form id="privacy-settings-form">
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="shared-device" name="shared_device">
+                                        This is a shared device
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="family-access-level">Family Access Level</label>
+                                    <select id="family-access-level" name="family_access_level">
+                                        <option value="none">No Access</option>
+                                        <option value="limited">Limited Access</option>
+                                        <option value="full">Full Access</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sensitive-topics">Sensitive Topics</label>
+                                    <select id="sensitive-topics" name="sensitive_topics" multiple>
+                                        <option value="contraception">Contraception</option>
+                                        <option value="reproductive_health">Reproductive Health</option>
+                                        <option value="mental_health">Mental Health</option>
+                                        <option value="substance_abuse">Substance Abuse</option>
+                                        <option value="domestic_violence">Domestic Violence</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Update Privacy Settings</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Modal for adding health records -->
+            <div id="add-record-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h3>Add Health Record</h3>
+                    <form id="add-record-form">
+                        <div class="form-group">
+                            <label for="record-title">Title</label>
+                            <input type="text" id="record-title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-type">Type</label>
+                            <select id="record-type" name="recordType" required>
+                                <option value="pregnancy">Pregnancy</option>
+                                <option value="chronic_condition">Chronic Condition</option>
+                                <option value="acute_condition">Acute Condition</option>
+                                <option value="preventive_care">Preventive Care</option>
+                                <option value="mental_health">Mental Health</option>
+                                <option value="pediatric">Pediatric</option>
+                                <option value="geriatric">Geriatric</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-description">Description</label>
+                            <textarea id="record-description" name="description"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-privacy">Privacy Level</label>
+                            <select id="record-privacy" name="privacyLevel">
+                                <option value="individual">Individual</option>
+                                <option value="family">Family</option>
+                                <option value="extended_family">Extended Family</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Record</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 CareBridge. This product is not designed to treat, diagnose, or manage any medical problem or psychiatric diagnosis. This application should not be used unless under the approval of a licensed physician or healthcare professional.</p>
+            <div class="footer-links">
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>
