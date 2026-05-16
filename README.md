@@ -217,6 +217,42 @@ This healthcare chatbot project builds on established research in healthcare AI 
 - Cost-effective operations in low-resource settings
 - Community-driven content contribution and validation
 
+
+## Security and AI Safety Enhancements (May 16, 2026)
+
+CareBridge now includes a secure AI orchestration path for Gemini Flash with layered safeguards:
+
+- **Consent-gated AI access**: AI endpoints require `x-ai-consent: true` before processing.
+- **PHI minimization**: Prompt payloads are redacted for common direct identifiers (email/phone) before model calls.
+- **Risk screening**: Emergency symptom keywords trigger immediate safety fallback messaging.
+- **Clinical output guardrails**: Generated text is validated for unsafe instruction patterns.
+- **Fail-safe behavior**: If Gemini is unavailable or unsafe output is detected, CareBridge returns a safe fallback response.
+- **Audit metadata**: AI responses include lightweight audit metadata (timestamp, endpoint, policy version, user hash fragment).
+
+### New AI Endpoint
+
+`POST /api/health/ai/recommend`
+
+Required:
+- Header: `x-ai-consent: true`
+- Body: `userId`, `prompt`
+
+Optional:
+- `culturalContext`, `userRole`, `userContext`
+
+### Environment Variables
+
+- `GOOGLE_API_KEY`: Google AI Studio API key for Gemini Flash access.
+
+### Configuration
+
+`config.json` now includes an `ai` section:
+- `enabled`
+- `provider`
+- `model`
+- `timeoutMs`
+- `requireConsentHeader`
+
 ## Development Roadmap
 
 ### Phase 1: Healthcare AI Foundation
@@ -352,11 +388,76 @@ To run CareBridge locally:
 
 - `GET /api/status` - API operational status
 - `GET /health` - Health check endpoint
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `GET /api/users/family/:familyId` - Get family members
-- `GET /api/health/user/:userId` - Get user health records
-- `GET /api/cultural/contexts` - Get available cultural contexts
+- `POST /api/auth/register` - User registration (DB-backed)
+- `POST /api/auth/login` - User login (rate-limited)
+- `POST /api/consent/ai/grant` - Grant AI consent (JWT required)
+- `POST /api/consent/ai/revoke` - Revoke AI consent (JWT required)
+- `GET /api/consent/ai/:userId` - View AI consent history (JWT required)
+- `POST /api/health/ai/recommend` - AI recommendation (JWT + consent header required)
+- `GET /api/health/user/:userId` - Get user health records (JWT + owner/admin)
+- `GET /api/health/family/:familyId` - Get family health records (JWT + family/admin)
+- `GET /api/health/ai/audit/summary` - AI safety telemetry summary (admin only)
 
 ## Healthcare Chatbot Keywords
 healthcare chatbot, multigenerational health, family healthcare AI, cultural barriers healthcare, maternal health chatbot, underserved communities healthcare, cross-cultural healthcare, healthcare decision-making, family health management, traditional medicine integration, health AI, healthcare innovation, global health, maternal and child health, culturally sensitive healthcare, healthcare accessibility, healthcare technology, health systems integration
+## Known Limitations (as of May 16, 2026)
+
+- AI recommendation safety validation currently uses a lightweight rule-based policy and is not a substitute for clinician review.
+- Consent authorization currently relies on request header identity (`x-user-id`, `x-user-role`) and should be replaced by full auth middleware integration.
+- Some privacy and clinical logic remains prototype-level and requires additional production hardening (e.g., richer triage and policy checks).
+- Deployment assumes secure environment configuration; insecure defaults in local development must not be used in production.
+
+## Deployment Security Checklist
+
+Before production deployment, verify all of the following:
+
+1. Set all secrets in environment variables or a secret manager (`GOOGLE_API_KEY`, DB credentials, JWT secret, encryption key).
+2. Enforce HTTPS termination and secure cookie/session settings at the edge.
+3. Enable strict CORS allowlists for production origins only.
+4. Ensure DB-backed AI consent and audit logging are enabled and monitored.
+5. Confirm AI endpoint rate limits are active and tuned for expected traffic.
+6. Validate emergency fallback messaging for each deployment locale.
+7. Run automated tests and security scans on every release candidate.
+8. Configure log retention and access policies for privacy and audit compliance.
+
+## Alpha Readiness Implementation Updates (May 16, 2026)
+
+The following alpha-readiness recommendations are now implemented:
+
+- **DB-backed authentication**: registration/login now use the `User` Mongoose model instead of in-memory mock users.
+- **JWT secret alignment**: auth middleware and auth API now resolve JWT signing/verification secret from `JWT_SECRET` env var (with local config fallback).
+- **Protected consent and AI routes**: consent lifecycle and AI recommendation routes now require bearer token auth.
+- **Request validation**: payload validation middleware has been added for AI recommendation and consent grant/revoke routes.
+- **AI audit persistence**: AI request metadata is persisted into `AiAuditEvent` records for operational review.
+- **DB operations scripts**: added scripts for seed/reset/check to streamline alpha environment setup.
+
+### New Operational Scripts
+
+- `npm run db:check` — verify database connectivity
+- `npm run db:seed` — seed baseline alpha user data
+- `npm run db:reset` — drop and reset the development database
+
+### Environment Variables Required for Alpha/Production
+
+- `JWT_SECRET`
+- `MONGODB_URI`
+- `GOOGLE_API_KEY`
+- `JWT_EXPIRY` (optional override)
+
+In production mode, startup now enforces required secrets and fails fast if missing.
+
+## Evidence-Grounded AI (RAG-lite) for Alpha Safety
+
+To improve recommendation reliability, CareBridge now injects approved guidance snippets into AI prompts before generation.
+
+### Curated starter sources
+- WHO maternal health overview and danger-sign context: https://www.who.int/maternal_child_adolescent/maternal/en/
+- WHO integrated pregnancy/postpartum counseling package: https://iris.who.int/bitstream/handle/10665/44016/9789241547628_eng.pdf
+- CDC emergency warning signs reference (urgent escalation language): https://www.cdc.gov/mis/signs-symptoms/index.html
+
+### Current implementation
+- A local curated source set is stored in `src/data/approvedGuidance.json`.
+- Retrieval utility (`src/utils/guidanceRetriever.js`) selects the best snippets by topic/locale/role and urgency cues.
+- AI orchestrator injects selected snippets into the model prompt and returns citation metadata in API responses.
+
+This is intentionally lightweight for alpha and should be expanded with country-specific validated guidance before broader pilot rollout.

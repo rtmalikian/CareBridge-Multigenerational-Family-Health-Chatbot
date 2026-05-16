@@ -109,7 +109,7 @@ const applyPrivacyControls = (req, res, next) => {
 // Middleware to handle shared record access
 const handleSharedRecordAccess = async (req, res, next) => {
   try {
-    const { sharingToken } = req.headers['x-sharing-token'];
+    const sharingToken = req.headers['x-sharing-token'];
     
     if (sharingToken) {
       const tokenData = privacyProtector.validateSharingToken(sharingToken);

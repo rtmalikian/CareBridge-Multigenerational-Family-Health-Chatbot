@@ -10,7 +10,10 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "jest",
-    "setup": "npm install"
+    "setup": "npm install",
+    "db:seed": "node scripts/db-seed.js",
+    "db:reset": "node scripts/db-reset.js",
+    "db:check": "node scripts/db-check.js"
   },
   "repository": {
     "type": "git",
