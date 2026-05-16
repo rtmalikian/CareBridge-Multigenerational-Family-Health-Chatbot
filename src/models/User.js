@@ -125,7 +125,7 @@ userSchema.pre('save', async function(next) {
 
 // Update timestamp before saving
 userSchema.pre('save', function(next) {
-  this.updatedAt = Date.now;
+  this.updatedAt = Date.now();
   next();
 });
 

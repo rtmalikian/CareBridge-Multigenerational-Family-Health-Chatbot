@@ -11,6 +11,15 @@ const path = require('path');
 const config = require('./config.json');
 const { connectDB } = require('./src/utils/database');
 
+if (process.env.NODE_ENV === 'production') {
+  const requiredSecrets = ['GOOGLE_API_KEY', 'MONGODB_URI', 'JWT_SECRET'];
+  const missing = requiredSecrets.filter((name) => !process.env[name]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required production secrets: ${missing.join(', ')}`);
+  }
+}
+
+
 // Initialize Express app
 const app = express();
 
@@ -58,6 +67,7 @@ app.use('/api/users', require('./src/api/users'));
 app.use('/api/families', require('./src/api/families'));
 app.use('/api/health', require('./src/api/health'));
 app.use('/api/cultural', require('./src/api/cultural'));
+app.use('/api/consent', require('./src/api/consent'));
 
 // Health check endpoint
 app.get('/health', (req, res) => {

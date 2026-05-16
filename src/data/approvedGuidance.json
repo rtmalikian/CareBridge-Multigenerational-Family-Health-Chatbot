@@ -1,0 +1,26 @@
+[
+  {
+    "id": "who-maternal-danger-signs",
+    "topic": "maternal",
+    "locale": "global",
+    "audience": ["primary_user", "decision_maker", "family_member"],
+    "summary": "Maternal danger signs include severe bleeding, severe headache/vision changes, high fever, and breathing difficulty; urgent referral is required.",
+    "source": "https://www.who.int/maternal_child_adolescent/maternal/en/"
+  },
+  {
+    "id": "who-pregnancy-danger-signs-package",
+    "topic": "pregnancy",
+    "locale": "global",
+    "audience": ["primary_user", "decision_maker"],
+    "summary": "Pregnancy and postpartum danger signs should trigger immediate facility care and emergency planning.",
+    "source": "https://iris.who.int/bitstream/handle/10665/44016/9789241547628_eng.pdf"
+  },
+  {
+    "id": "cdc-emergency-warning-general",
+    "topic": "urgent",
+    "locale": "us",
+    "audience": ["primary_user", "decision_maker", "family_member"],
+    "summary": "Emergency warning signs such as trouble breathing, persistent chest pain/pressure, confusion, inability to stay awake, or blue/pale skin require immediate emergency care.",
+    "source": "https://www.cdc.gov/mis/signs-symptoms/index.html"
+  }
+]
