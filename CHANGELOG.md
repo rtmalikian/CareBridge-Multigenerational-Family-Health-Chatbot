@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-05-20
+
+### Security Improvements
+- Escaped dynamic frontend health record, family member, and recommendation fields before inserting rendered cards into the DOM to reduce stored-XSS risk from API-provided content.
+- Added regression tests for frontend HTML escaping behavior.
+
 ## 2026-05-16
 
 ### Added
