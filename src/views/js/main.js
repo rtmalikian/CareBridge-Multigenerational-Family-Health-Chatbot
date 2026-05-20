@@ -229,16 +229,21 @@ class CareBridgeApp {
   }
   
   renderHealthRecordCard(record) {
+    const title = this.escapeHtml(record.title || 'Untitled');
+    const recordType = this.escapeHtml(record.recordType || 'N/A');
+    const healthStatus = this.escapeHtml(record.data?.healthStatus || 'N/A');
+    const description = record.description ? this.escapeHtml(record.description) : '';
+
     return `
       <div class="card">
         <div class="card-header">
-          <h3>${record.title}</h3>
+          <h3>${title}</h3>
         </div>
         <div class="card-body">
-          <p><strong>Type:</strong> ${record.recordType}</p>
-          <p><strong>Status:</strong> ${record.data.healthStatus || 'N/A'}</p>
+          <p><strong>Type:</strong> ${recordType}</p>
+          <p><strong>Status:</strong> ${healthStatus}</p>
           <p><strong>Created:</strong> ${new Date(record.createdAt).toLocaleDateString()}</p>
-          ${record.description ? `<p>${record.description}</p>` : ''}
+          ${description ? `<p>${description}</p>` : ''}
         </div>
       </div>
     `;
@@ -273,16 +278,22 @@ class CareBridgeApp {
   }
   
   renderFamilyMemberCard(member) {
+    const name = this.escapeHtml(member.profile?.name || 'Unknown');
+    const relationship = this.escapeHtml(member.relationship || 'N/A');
+    const role = this.escapeHtml(member.role || 'N/A');
+    const age = this.escapeHtml(member.profile?.age || 'N/A');
+    const culturalBackground = this.escapeHtml(member.profile?.cultural_background || 'N/A');
+
     return `
       <div class="card">
         <div class="card-header">
-          <h3>${member.profile?.name || 'Unknown'}</h3>
+          <h3>${name}</h3>
         </div>
         <div class="card-body">
-          <p><strong>Relationship:</strong> ${member.relationship}</p>
-          <p><strong>Role:</strong> ${member.role}</p>
-          <p><strong>Age:</strong> ${member.profile?.age || 'N/A'}</p>
-          <p><strong>Cultural Background:</strong> ${member.profile?.cultural_background || 'N/A'}</p>
+          <p><strong>Relationship:</strong> ${relationship}</p>
+          <p><strong>Role:</strong> ${role}</p>
+          <p><strong>Age:</strong> ${age}</p>
+          <p><strong>Cultural Background:</strong> ${culturalBackground}</p>
         </div>
       </div>
     `;
@@ -319,20 +330,33 @@ class CareBridgeApp {
   renderRecommendationItem(rec) {
     const priorityClass = rec.priority === 'high' ? 'recommendation-high' : 
                          rec.priority === 'medium' ? 'recommendation-medium' : 'recommendation-low';
+    const title = this.escapeHtml(rec.title || 'Untitled');
+    const type = this.escapeHtml(rec.type || 'N/A');
+    const priority = this.escapeHtml(rec.priority || 'low');
+    const content = this.escapeHtml(rec.content?.en || rec.content || '');
     
     return `
       <div class="card recommendation-item ${priorityClass}">
         <div class="card-header">
-          <h3>${rec.title}</h3>
+          <h3>${title}</h3>
         </div>
         <div class="card-body">
-          <p><strong>Type:</strong> ${rec.type}</p>
-          <p><strong>Priority:</strong> ${rec.priority}</p>
-          <p><strong>Content:</strong> ${rec.content.en || rec.content}</p>
+          <p><strong>Type:</strong> ${type}</p>
+          <p><strong>Priority:</strong> ${priority}</p>
+          <p><strong>Content:</strong> ${content}</p>
           <p><strong>Created:</strong> ${new Date(rec.createdAt).toLocaleDateString()}</p>
         </div>
       </div>
     `;
+  }
+
+  escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
   
   async addHealthRecord() {
@@ -451,9 +475,11 @@ class CareBridgeApp {
 }
 
 // Initialize the app when the DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-  new CareBridgeApp();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    new CareBridgeApp();
+  });
+}
 
 // Utility functions for cultural adaptation
 class CulturalAdaptation {
@@ -508,4 +534,8 @@ class CulturalAdaptation {
     // For now, just return the message as is
     return message;
   }
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { CareBridgeApp, CulturalAdaptation };
 }
